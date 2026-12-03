@@ -11,7 +11,8 @@ Values marked **compose** are set by `docker-compose.yml` from other values. Don
 | `ADMIN_EMAILS` | — (**required**) | Comma-separated. These accounts are admins, and before activation only they can sign up |
 | `POSTGRES_PASSWORD` | generated | Database password. Letters and digits only |
 | `JWT_SECRET` | generated | Signs sessions. Changing it signs everyone out |
-| `PIPELINE_FIELD_ENCRYPTION_KEY` | generated | Fernet key for stored secrets. **Never change or lose it** |
+| `PIPELINE_FIELD_ENCRYPTION_KEY` | generated | Fernet key for stored secrets. **Never lose it**. Accepts `NEW,OLD`: the first key encrypts and every key decrypts, so values written under the old key stay readable |
+| `USER_API_KEYS_ENCRYPTION_KEY` | `PIPELINE_FIELD_ENCRYPTION_KEY` | Fernet key for users' own LLM API keys (accepts `NEW,OLD`) |
 | `WEBARM_ENV` | `production` | Leave as is |
 | `WEBARM_IMAGE` / `WEBARM_TAG` | registry / `stable` | Image to run. Change the tag only via `webarmctl upgrade <tag>` |
 | `DATABASE_URL`, `PUBLIC_BASE_URL`, `LICENSE_KEY_FILE`, `PIPELINE_USER_FILES_ROOT`, `PIPELINE_PYTHON_WORKDIR_ROOT`, `CUSTOM_PAGES_DIR` | **compose** | Derived. Don't override |
@@ -46,6 +47,9 @@ Values marked **compose** are set by `docker-compose.yml` from other values. Don
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | "Sign in with Google". Redirect URI `https://PUBLIC_HOST/api/auth/google/callback` |
 | `SELFHOST_ALLOW_ANONYMOUS` | `false` | `true` lets visitors use the API without an account (not recommended) |
 | `SUPPORT_NOTIFY_EMAIL` | empty | Address told about every new sign-up (empty = off) |
+| `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | — | Cloudflare Turnstile on email/password sign-up (unset = off) |
+| `SIGNUP_ATTEMPTS_PER_IP_PER_HOUR` / `SIGNUP_ACCOUNTS_PER_IP_PER_DAY` / `SIGNUP_MIN_FILL_SEC` | off | Sign-up limits per IP and the minimum time to fill the form (useful if sign-up is open to the internet) |
+| `SIGNUP_EMAIL_DOMAIN_ALLOWLIST` | `off` | Comma-separated domains allowed to sign up. Admins can also block domains in the admin page |
 
 ## Branding
 
@@ -96,10 +100,12 @@ Values marked **compose** are set by `docker-compose.yml` from other values. Don
 | `WORKFLOW_MAX_CONCURRENCY` | `4` | Parallel nodes per workflow run |
 | `WORKFLOW_INLINE_WAIT_MAX_SEC` | `60` | Longer waits park the run and resume later |
 | `WORKFLOW_FOR_EACH_MAX_ITEMS` | `200` | Max items per `for_each` |
+| `BROWSER_AGENT_ENABLED` | `true` | `false` = no Chromium: browser tools and agent chat refuse, browserless steps still run |
 | `PLAYWRIGHT_HEADLESS` | `true` | Leave on servers |
 | `PLAYWRIGHT_VIDEO` | `false` | Record sessions (they show up under `/videos`) |
 | `SCREENSHOT_WIDTH` | `900` | Screenshot width sent to the model |
 | `AUTO_DISMISS_COOKIE_BANNER` | `true` | Click "Accept" on common consent banners |
+| `CSP_MODE` | `report-only` | Content-Security-Policy header: `report-only`, `enforce` or `off`. Violations appear in the admin page's CSP card |
 
 ## Metering (optional)
 
